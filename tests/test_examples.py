@@ -11,6 +11,16 @@ from src.generator import assemble_resume
 
 
 class ExampleTests(unittest.TestCase):
+    def test_all_starter_fragments_have_fictional_wording(self):
+        content = Path(__file__).resolve().parents[1] / "examples" / "content"
+        fragments = list(content.rglob("*.md"))
+        self.assertTrue(fragments)
+        for path in fragments:
+            with self.subTest(fragment=path.relative_to(content)):
+                text = path.read_text(encoding="utf-8")
+                self.assertTrue(text.strip())
+                self.assertNotIn("TODO", text)
+
     def test_setup_and_assembly(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

@@ -174,7 +174,7 @@ Work in the ignored local folders. Keep originals in `import/` out of commits.
 Move an ID within `projects` or `experience` to move just that entry.
 Alphabetical order on disk has no effect.
 
-**Include Event Calendar.** Complete [calendar.md](../examples/content/projects/calendar.md).
+**Include Event Calendar.** Review your local copy of [calendar.md](../examples/content/projects/calendar.md).
 Insert `"calendar",` in the desired position in the chosen profile's
 `projects` array. Neither starting profile selects it.
 

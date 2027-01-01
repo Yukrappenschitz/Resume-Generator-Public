@@ -1,3 +1,4 @@
 ## Skills
 
-- TODO List technical skills.
+- Python, JavaScript and CSV processing
+- Keyboard navigation and interface testing

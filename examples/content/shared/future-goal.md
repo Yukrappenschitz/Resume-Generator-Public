@@ -1,3 +1,3 @@
 ## Goal
 
-TODO Describe the work you want to do.
+I want to help public libraries make their collections easier to explore.

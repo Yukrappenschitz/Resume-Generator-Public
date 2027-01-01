@@ -3,6 +3,10 @@
 This CLI assembles resumes and cover letters from Markdown and TOML profiles.
 It saves dated Markdown snapshots and uses local Pandoc for DOCX output.
 
+For setup, content migration or generation, follow the
+[agent guide](docs/agent-guide.md). See [architecture](docs/architecture.md)
+for implementation details.
+
 ## Protect local files
 
 - Use [fictional examples](examples/) for documentation and test fixtures.

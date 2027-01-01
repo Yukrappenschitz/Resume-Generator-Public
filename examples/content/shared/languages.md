@@ -1,3 +1,4 @@
 ## Languages
 
-TODO List languages and proficiency.
+- English (fluent)
+- Spanish (conversational)

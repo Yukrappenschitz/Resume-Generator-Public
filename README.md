@@ -4,6 +4,9 @@ Maintain resume and cover letter wording in Markdown and select content
 with TOML profiles. Save dated Markdown and DOCX snapshots locally.
 Google Docs import and PDF export remain manual.
 
+**Using a coding agent?** Follow the [agent guide](docs/agent-guide.md)
+for copyable prompts, fictional Markdown examples and a complete profile.
+
 ## Start here
 
 Install [uv](https://docs.astral.sh/uv/) and run these commands from a fresh checkout.

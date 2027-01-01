@@ -1,3 +1,4 @@
 ### Reading Timer
 
-- TODO Describe the timer.
+- Built a JavaScript timer for reading groups with pause and resume controls.
+- Added keyboard shortcuts so facilitators could run sessions without a mouse.
