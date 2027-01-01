@@ -1,0 +1,7 @@
+name = "software"
+summary = "software"
+skills = "software"
+sections = ["summary", "future-goal", "projects", "experience", "skills", "education", "languages"]
+projects = ["catalog", "timer"]
+experience = ["library"]
+cover_letter = "software"

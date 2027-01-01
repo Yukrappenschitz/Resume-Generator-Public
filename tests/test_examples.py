@@ -1,0 +1,32 @@
+"""Exercise the public starter files in isolation."""
+
+from pathlib import Path
+from shutil import copytree
+from tempfile import TemporaryDirectory
+import unittest
+
+from setup_examples import install
+from src.generator import assemble_resume
+
+
+class ExampleTests(unittest.TestCase):
+    def test_setup_and_assembly(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            copytree(Path(__file__).resolve().parents[1] / "examples", root / "examples")
+            install(root)
+            for name in ("general", "software"):
+                self.assertTrue(assemble_resume(root, name).startswith("# Alex Example"))
+            contact = root / "content/shared/contact.md"
+            contact.write_text("# Edited", encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                install(root)
+            self.assertEqual(contact.read_text(encoding="utf-8"), "# Edited")
+
+    def test_existing_profiles_prevent_partial_setup(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "profiles").mkdir()
+            with self.assertRaises(FileExistsError):
+                install(root)
+            self.assertFalse((root / "content").exists())

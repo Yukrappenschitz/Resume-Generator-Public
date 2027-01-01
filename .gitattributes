@@ -1,0 +1,3 @@
+# The archive compares exact bytes, including line endings.
+generated-resumes/**/*.md text eol=lf
+generated-cover-letters/**/*.md text eol=lf

@@ -1,0 +1,18 @@
+[project]
+name = "resume-generator"
+version = "0.1.0"
+description = "Assemble local Markdown resumes and cover letters from TOML profiles."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+resume-generator = "src.main:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "src"

@@ -1,0 +1,166 @@
+"""Inspect local profiles and archive Markdown resumes or cover letters."""
+
+import argparse
+import sys
+from datetime import date
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent.parent
+if __name__ == "__main__":
+    # Keep inspection commands read-only, even on first run from another cwd.
+    sys.dont_write_bytecode = True
+    sys.path.insert(0, str(ROOT))
+
+from src.archive import archive_cover_letter, archive_resume
+from src.config import InputError, discover_profiles
+from src.cover_letter import assemble_cover_letter, letter_paths, validate_letter
+from src.generator import assemble_markdown
+from src.validation import (
+    Profile, collect_markdown, draft_paths, read_profile, recheck_sources, resume_paths,
+)
+
+
+class _Once(argparse.Action):
+    """Reject repeated options instead of silently taking the last value."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not self.default:
+            parser.error(f"{option_string} may be supplied only once")
+        setattr(namespace, self.dest, True if self.nargs == 0 else values)
+
+
+def _generate(root: Path, profiles: list[Profile], content: dict[Path, str]) -> None:
+    # Capture one local day for the entire batch, even if it crosses midnight.
+    day = date.today()
+    for profile in profiles:
+        markdown = assemble_markdown(profile, content)
+        recheck_sources(root, profile.name, resume_paths([profile]))
+        path, created = archive_resume(root, profile.name, markdown, day=day)
+        print("Created" if created else "Reused", path.as_posix())
+
+
+def _prompt(label: str) -> str:
+    if sys.stdin.isatty():
+        print(f"{label}: ", end="", file=sys.stderr, flush=True)
+    try:
+        return input()
+    except UnicodeDecodeError:
+        raise InputError(f"{label} could not be decoded, use UTF-8 text") from None
+    except (EOFError, KeyboardInterrupt):
+        raise InputError("cover letter cancelled, supply --company and --role or answer both prompts") from None
+
+
+def _generate_letter(
+    root: Path, profile: Profile, content: dict[Path, str], company: str | None, role: str | None,
+) -> None:
+    if profile.cover_letter is None:
+        raise InputError(f"profiles/{profile.name}.toml needs a cover_letter selector")
+    markdown = assemble_cover_letter(
+        profile.cover_letter, content,
+        company=company if company is not None else _prompt("Company"),
+        role=role if role is not None else _prompt("Job title"),
+    )
+    recheck_sources(root, profile.name, letter_paths(profile.cover_letter))
+    path, created = archive_cover_letter(root, profile.name, markdown, day=date.today())
+    print("Created" if created else "Reused", path.as_posix())
+
+
+def _inputs(
+    root: Path, profiles: list[Profile], *, resumes: bool, letters: bool,
+) -> tuple[dict[Path, str], list[str]]:
+    """Read the union of required files, including shared contact details once."""
+    required = resume_paths(profiles) if resumes else set()
+    bodies = {p.cover_letter for p in profiles if p.cover_letter} if letters else set()
+    for body in bodies:
+        required.update(letter_paths(body))
+    content, errors = collect_markdown(root, required)
+    for body in sorted(bodies):
+        if not letter_paths(body) <= content.keys():
+            continue  # Missing files already have a diagnostic.
+        try:
+            validate_letter(body, content)
+        except InputError as error:
+            if str(error) not in errors:
+                errors.append(str(error))
+    return content, errors
+
+
+def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
+    parser = argparse.ArgumentParser(
+        description="Check local profiles or save Markdown resumes and cover letters.",
+        allow_abbrev=False,
+    )
+    actions = parser.add_mutually_exclusive_group(required=True)
+    actions.add_argument(
+        "--list-profiles", action=_Once, nargs=0, default=False,
+        help="list profile names alphabetically without parsing TOML",
+    )
+    actions.add_argument(
+        "--validate", action=_Once, nargs=0, default=False,
+        help="check all profiles and referenced Markdown without changing documents",
+    )
+    actions.add_argument(
+        "--profile", action=_Once, metavar="NAME",
+        help="create or reuse today's snapshot for one profile",
+    )
+    actions.add_argument(
+        "--all", action=_Once, nargs=0, default=False,
+        help="validate all profiles before saving today's resumes",
+    )
+    actions.add_argument(
+        "--cover-letter", action=_Once, metavar="NAME",
+        help="save one cover letter for profile NAME, prompting for missing details",
+    )
+    parser.add_argument("--company", action=_Once, help="employer for the opening paragraph")
+    parser.add_argument("--role", action=_Once, help="job title for the opening paragraph")
+    args = parser.parse_args(argv)
+    letter = args.cover_letter is not None
+    if not letter and (args.company is not None or args.role is not None):
+        parser.error("--company and --role require --cover-letter NAME")
+
+    try:
+        names, errors = discover_profiles(root, only=args.cover_letter if letter else args.profile)
+    except InputError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+    if args.list_profiles:
+        for name in names:
+            print(name)
+    else:
+        profiles = []
+        for name in names:
+            try:
+                profiles.append(read_profile(root, name))
+            except InputError as error:
+                errors.append(str(error))
+
+        # Check the whole selection before writing. All profiles use the same
+        # validated copy of each shared file, even if it changes during output.
+        content, content_errors = _inputs(
+            root, profiles, resumes=not letter, letters=letter or args.validate,
+        )
+        errors.extend(content_errors)
+        drafts = draft_paths(content)
+        for path in drafts:
+            print(f"warning: {path} contains TODO", file=sys.stderr)
+        if not errors and args.validate:
+            noun = "profile" if len(profiles) == 1 else "profiles"
+            print(f"Validated {len(profiles)} {noun}. Draft files: {len(drafts)}.")
+        elif not errors:
+            try:
+                if letter:
+                    _generate_letter(root, profiles[0], content, args.company, args.role)
+                else:
+                    _generate(root, profiles, content)
+            except InputError as error:
+                errors.append(str(error))
+
+    for error in errors:
+        print(f"error: {error}", file=sys.stderr)
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,30 @@
+# Local Python environments, caches and build products
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.coverage
+/htmlcov/
+
+# Machine-local settings and temporary editor files
+.env
+.env.*
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Keep all working data, including conflict copies, local.
+/content/
+/profiles/
+/import/
+/generated-resumes/
+/generated-cover-letters/
+.resume-*.tmp
+*.sync-conflict-*

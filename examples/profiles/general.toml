@@ -1,0 +1,7 @@
+name = "general"
+summary = "general"
+skills = "general"
+sections = ["summary", "future-goal", "experience", "projects", "skills", "education", "languages"]
+projects = ["catalog"]
+experience = ["library"]
+cover_letter = "general"
