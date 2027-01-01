@@ -70,6 +70,9 @@ class EntryPointTests(ProjectTestCase):
         for path in (
             "profiles/arts.toml", "content/shared/contact.md", "import/example.pdf",
             "generated-resumes/2001-01-02/arts/resume.md",
+            "generated-resumes/2001-01-02/arts/resume.docx",
+            "generated-cover-letters/2001-01-02/arts/cover-letter.docx",
+            "templates/resume.docx",
             "generated-cover-letters/2001-01-02/arts/cover-letter.md",
         ):
             self.write(path, marker)

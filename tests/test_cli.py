@@ -25,6 +25,8 @@ class CliTests(ProjectTestCase):
             shutil.copyfile(module, self.root / "src" / module.name)
 
     def cli(self, *args, status=0, writes=False, stdin=""):
+        if writes:
+            args = (*args, "--markdown-only")
         before = self.snapshot()
         result = subprocess.run(
             [sys.executable, "-E", self.root / "src/main.py", *args],
@@ -151,7 +153,7 @@ class CliTests(ProjectTestCase):
 
                 out, err = StringIO(), StringIO()
                 with patch("builtins.input", answer), redirect_stdout(out), redirect_stderr(err):
-                    status = main(["--cover-letter", "arts", "--company", "Studio"], root=self.root)
+                    status = main(["--markdown-only", "--cover-letter", "arts", "--company", "Studio"], root=self.root)
                 self.assertEqual(status, 1)
                 self.assertEqual(out.getvalue(), "")
                 self.assertIn(conflict.name, err.getvalue())
@@ -296,7 +298,7 @@ class CliTests(ProjectTestCase):
         out, err = StringIO(), StringIO()
         with patch("src.main.date") as clock, redirect_stdout(out), redirect_stderr(err):
             clock.today.return_value = day
-            self.assertEqual(main(list(args), root=self.root), status)
+            self.assertEqual(main([*args, "--markdown-only"], root=self.root), status)
             clock.today.assert_called_once_with()
         return out.getvalue(), err.getvalue()
 

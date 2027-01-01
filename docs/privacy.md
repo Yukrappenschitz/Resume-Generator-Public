@@ -37,9 +37,20 @@ company and job title out of shell command history. The optional flags
 may appear in history and process listings. These details appear in the
 archived letter. The generator never uses them in filenames.
 
+## DOCX privacy
+
+Pandoc runs locally. Document text travels over pipes. No originals from
+`import/` are read by generation. Treat Word files, including metadata
+and embedded links, as private. Review them before sharing or manually
+opening them in an online editor. Convert only trusted Markdown.
+
+Use trusted, sanitized reference documents. Headers, footers, media,
+links and other metadata can carry over. Git ignores `templates/` locally.
+Never force-add personal references or generated files.
+
 ## Archive safety
 
-`--profile NAME`, `--all` and `--cover-letter NAME` create private Markdown snapshots or report
+`--profile NAME`, `--all` and `--cover-letter NAME` create private snapshots or report
 an existing match. They print relative paths and status only, alongside
 any warnings or errors. Review the output before importing or sharing it.
 Keep archives out of public history.

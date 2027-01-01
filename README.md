@@ -1,7 +1,7 @@
 # Resume-Generator
 
 Maintain resume and cover letter wording in Markdown and select content
-with TOML profiles. Generate dated Markdown snapshots locally with Python.
+with TOML profiles. Save dated Markdown and DOCX snapshots locally.
 Google Docs import and PDF export remain manual.
 
 ## Start here
@@ -34,7 +34,7 @@ Replace every sample before sharing a document, including the contact block.
 
 Use [uv](https://docs.astral.sh/uv/) from the repository root. The project
 pins Python 3.13 in [`.python-version`](.python-version) and supports
-Python 3.13 or newer. There are no third-party runtime dependencies.
+Python 3.13 or newer. Python uses only the standard library.
 Saving snapshots requires a filesystem that supports hard links.
 
 For a persistent local environment, run the following once per checkout.
@@ -54,6 +54,23 @@ For an offline run with the pinned interpreter already installed, use
 `uv run --offline --locked resume-generator --validate`. Offline setup
 was tested with uv 0.13.12 and its bundled build backend. If uv is
 unavailable, `python3 src/main.py --validate` still works with Python 3.13+.
+
+## Word documents
+
+Install [Pandoc](https://pandoc.org/installing.html) on your PATH for default
+generation. Check `pandoc --version` (tested with 3.15). Each generation
+action saves Markdown and a matching Word file, such as `resume-v2.md` and
+`resume-v2.docx`. The CLI reports each path separately. Keep editing the
+Markdown sources. See [Word formatting](docs/customization.md#word-formatting).
+
+To skip Pandoc, add `--markdown-only` to any generation command.
+
+```sh
+uv run resume-generator --all --markdown-only
+uv run resume-generator --cover-letter software --markdown-only
+```
+
+Help, listing, validation and in-memory assembly never require Pandoc.
 
 ## Run the CLI
 
@@ -116,7 +133,7 @@ You can also supply either or both answers on the command line.
 uv run resume-generator --cover-letter general --company "Example Studio" --role "Office Assistant"
 ```
 
-The CLI prints the saved path, for example
+The CLI prints each saved path, for example
 `generated-cover-letters/2026-12-30/general/cover-letter.md`.
 Different letters for the same date and profile use `cover-letter-v2.md`
 and higher. Repeating identical text reuses the matching path.
@@ -139,7 +156,9 @@ The CLI creates any missing archive directories. For example, running
 
 ```text
 Reused generated-resumes/2026-12-30/general/resume.md
+Reused generated-resumes/2026-12-30/general/resume.docx
 Created generated-resumes/2026-12-30/software/resume-v2.md
+Created generated-resumes/2026-12-30/software/resume-v2.docx
 ```
 
 Use the path printed by the CLI. It may point to an earlier version if
@@ -200,10 +219,8 @@ option skips bytecode caches for the test runner.
 
 ## Final formatting
 
-After manually importing the chosen Markdown file, aim for one US Letter page
-with 10–11 pt body text, no smaller than 9 pt. Adjust spacing and margins
-in Google Docs. Edit the source wording yourself if needed, regenerate
-and import the reported file. Export the final PDF manually. The generator
-never truncates content or guarantees a page count.
+Open the DOCX in Word or Google Docs. Check wrapping, links, bullets and
+page count before exporting a PDF manually. Available fonts and the editor
+can affect pagination. The generator never shortens your text to fit.
 
 See [Architecture](docs/architecture.md) for design decisions.

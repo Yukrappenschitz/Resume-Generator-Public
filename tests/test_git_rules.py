@@ -31,6 +31,8 @@ class GitRulesTests(ProjectTestCase):
             "import/original.md", "import/nested/original.pdf",
             "import/nested/.gitkeep", "import/original.sync-conflict-123.md",
             "content/shared/contact.md", "profiles/custom.toml",
+            "templates/resume.docx", "templates/cover-letter.docx",
+            "generated-resumes/2001-01-02/general/resume.docx",
             "generated-resumes/2001-01-02/general/resume.md",
             "generated-cover-letters/2001-01-02/software/cover-letter-v2.md",
         ]

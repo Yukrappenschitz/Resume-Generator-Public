@@ -66,6 +66,28 @@ without entering job details. To generate a letter, run
 title on separate lines. Each answer must be nonempty UTF-8 text on one
 line, without null characters or double braces. Use each option once.
 
+## Word formatting
+
+Pandoc uses its default Word formatting unless you supply a local
+reference. Create a `templates/` directory beside `profiles/`. Put a
+`resume.docx` or `cover-letter.docx` there, or both. These files are
+ignored by Git. A missing reference uses the default for that document.
+Start with a fresh reference in an empty directory, for example
+
+```sh
+pandoc --print-default-data-file=reference.docx > templates/resume.docx
+```
+
+Edit the Word styles, margins and page setup, then save. Never run that
+command over an existing template. Use Heading 1 for the name, Heading 2
+for sections, Heading 3 for entries and Body Text for paragraphs.
+Reference text does not supply the generated body. See
+[DOCX privacy](privacy.md#docx-privacy) before using a reference.
+
+Use ordinary Markdown headings, lists, links and emphasis. Avoid images
+and external resources. Conversion warnings fail the run. Use
+`--markdown-only` to archive the source without conversion.
+
 ## Spacing between files
 
 Keep all headings and wording in the source files. The assembler puts

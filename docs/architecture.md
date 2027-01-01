@@ -176,7 +176,27 @@ substitution pass inserts the answers as text. If a company name already
 ends in a period, the sentence uses just one. The signature comes from
 the shared contact heading. No application details are used in paths.
 
+## Word conversion
+
+After validation, the CLI passes assembled Markdown to [word.py](../src/word.py).
+Pandoc receives CommonMark on stdin with raw HTML disabled, sandboxed resource
+access and warnings treated as failures. It returns DOCX on stdout. A fixed
+build epoch avoids changing document timestamps on every run. Conversion
+errors and timeouts never echo the external process output. For `--all`,
+all conversions finish before the first archive write. `--markdown-only`
+bypasses conversion. The Python assembly API still returns Markdown.
+
 ## Historical archive
+
+Each Markdown version reserves the matching DOCX name. An orphaned DOCX
+also reserves its number. The writer publishes Markdown first, then the
+DOCX, checking for source conflicts before each. Each file is atomic.
+An interrupted pair can be completed by rerunning on the same day.
+Identical bytes are reused. A different DOCX at the same path stops
+generation without overwriting history, even after changing formatting
+or upgrading Pandoc. Keep that version and generate on another day
+or use `--markdown-only` if only the Markdown is needed.
+
 
 [`archive_resume(root, name, markdown, day=...)`](../src/archive.py)
 returns a project-relative path and a boolean indicating creation.

@@ -1,4 +1,4 @@
-"""Store immutable, dated Markdown snapshots in the local project."""
+"""Store immutable, dated Markdown and DOCX snapshots in the local project."""
 
 import re
 from datetime import date
@@ -9,7 +9,7 @@ from src.config import InputError, directory_entries, identifier
 
 
 # Version 1 has no suffix. Ignore unrelated files, v1 and zero-padded numbers.
-SNAPSHOT = re.compile(r"(resume|cover-letter)(?:-v([2-9]|[1-9][0-9]+))?\.md")
+SNAPSHOT = re.compile(r"(resume|cover-letter)(?:-v([2-9]|[1-9][0-9]+))?\.(?:md|docx)")
 
 
 def _ensure_directory(root: Path, relative: Path) -> None:
@@ -97,6 +97,8 @@ def _archive(root: Path, name: str, markdown: str, day: date, stem: str) -> tupl
     while True:
         versions = _versions(root, directory, stem)
         for _, relative in versions:
+            if relative.suffix != ".md":
+                continue
             try:
                 if (root / relative).read_bytes() == payload:
                     return relative, False
@@ -114,3 +116,21 @@ def _archive(root: Path, name: str, markdown: str, day: date, stem: str) -> tupl
         # A concurrent writer may have saved our exact bytes. Rescan before
         # choosing the next version, even if the conflicting name was v1.
         last_collision = relative
+
+
+def archive_word(root: Path, markdown_path: Path, payload: bytes) -> tuple[Path, bool]:
+    """Publish beside a path returned by the Markdown writer, including on retry."""
+    target = markdown_path.with_suffix(".docx")
+    stem = target.stem.split("-v")[0]
+    for attempt in range(2):
+        versions = _versions(root, target.parent, stem)
+        if any(path == target for _, path in versions):
+            try:
+                if (root / target).read_bytes() == payload:
+                    return target, False
+            except OSError:
+                raise InputError(f"cannot compare {target}") from None
+            raise InputError(f"{target} differs from this conversion, preserving the existing file")
+        if attempt == 0 and _publish(root, target, payload):
+            return target, True
+    raise InputError(f"unresolved filename conflict at {target}, inspect the archive")

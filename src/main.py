@@ -1,4 +1,4 @@
-"""Inspect local profiles and archive Markdown resumes or cover letters."""
+"""Inspect local profiles and archive Markdown and DOCX resumes or cover letters."""
 
 import argparse
 import sys
@@ -12,8 +12,9 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(ROOT))
 
-from src.archive import archive_cover_letter, archive_resume
+from src.archive import archive_cover_letter, archive_resume, archive_word
 from src.config import InputError, discover_profiles
+from src.word import render_word
 from src.cover_letter import assemble_cover_letter, letter_paths, validate_letter
 from src.generator import assemble_markdown
 from src.validation import (
@@ -30,14 +31,34 @@ class _Once(argparse.Action):
         setattr(namespace, self.dest, True if self.nargs == 0 else values)
 
 
-def _generate(root: Path, profiles: list[Profile], content: dict[Path, str]) -> None:
-    # Capture one local day for the entire batch, even if it crosses midnight.
+def _save(
+    root: Path, profile: Profile, markdown: str, day: date, required: set[Path],
+    word: bytes | None, *, letter: bool,
+) -> None:
+    save = archive_cover_letter if letter else archive_resume
+    recheck_sources(root, profile.name, required)
+    path, created = save(root, profile.name, markdown, day=day)
+    print("Created" if created else "Reused", path.as_posix())
+    if word is not None:
+        recheck_sources(root, profile.name, required)
+        path, created = archive_word(root, path, word)
+        print("Created" if created else "Reused", path.as_posix())
+
+
+def _generate(
+    root: Path, profiles: list[Profile], content: dict[Path, str], markdown_only: bool,
+) -> None:
     day = date.today()
+    # Finish every conversion before publishing the first file in a batch.
+    prepared = []
     for profile in profiles:
         markdown = assemble_markdown(profile, content)
-        recheck_sources(root, profile.name, resume_paths([profile]))
-        path, created = archive_resume(root, profile.name, markdown, day=day)
-        print("Created" if created else "Reused", path.as_posix())
+        word = None if markdown_only else render_word(
+            root, markdown, letter=False,
+        )
+        prepared.append((profile, markdown, word))
+    for profile, markdown, word in prepared:
+        _save(root, profile, markdown, day, resume_paths([profile]), word, letter=False)
 
 
 def _prompt(label: str) -> str:
@@ -53,6 +74,7 @@ def _prompt(label: str) -> str:
 
 def _generate_letter(
     root: Path, profile: Profile, content: dict[Path, str], company: str | None, role: str | None,
+    markdown_only: bool,
 ) -> None:
     if profile.cover_letter is None:
         raise InputError(f"profiles/{profile.name}.toml needs a cover_letter selector")
@@ -61,9 +83,11 @@ def _generate_letter(
         company=company if company is not None else _prompt("Company"),
         role=role if role is not None else _prompt("Job title"),
     )
-    recheck_sources(root, profile.name, letter_paths(profile.cover_letter))
-    path, created = archive_cover_letter(root, profile.name, markdown, day=date.today())
-    print("Created" if created else "Reused", path.as_posix())
+    day = date.today()
+    word = None if markdown_only else render_word(
+        root, markdown, letter=True,
+    )
+    _save(root, profile, markdown, day, letter_paths(profile.cover_letter), word, letter=True)
 
 
 def _inputs(
@@ -88,7 +112,7 @@ def _inputs(
 
 def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(
-        description="Check local profiles or save Markdown resumes and cover letters.",
+        description="Check local profiles or save Markdown and DOCX resumes and cover letters.",
         allow_abbrev=False,
     )
     actions = parser.add_mutually_exclusive_group(required=True)
@@ -114,7 +138,13 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
     )
     parser.add_argument("--company", action=_Once, help="employer for the opening paragraph")
     parser.add_argument("--role", action=_Once, help="job title for the opening paragraph")
+    parser.add_argument(
+        "--markdown-only", action=_Once, nargs=0, default=False,
+        help="save Markdown without running Pandoc",
+    )
     args = parser.parse_args(argv)
+    if args.markdown_only and (args.validate or args.list_profiles):
+        parser.error("--markdown-only requires a generation action")
     letter = args.cover_letter is not None
     if not letter and (args.company is not None or args.role is not None):
         parser.error("--company and --role require --cover-letter NAME")
@@ -151,9 +181,10 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
         elif not errors:
             try:
                 if letter:
-                    _generate_letter(root, profiles[0], content, args.company, args.role)
+                    _generate_letter(root, profiles[0], content, args.company, args.role,
+                                     args.markdown_only)
                 else:
-                    _generate(root, profiles, content)
+                    _generate(root, profiles, content, args.markdown_only)
             except InputError as error:
                 errors.append(str(error))
 
