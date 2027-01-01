@@ -19,6 +19,11 @@ local copies. Git ignores both working folders, originals under `import/`
 and both generated archives. Keep personal work backed up privately.
 Everything in `examples/` is public.
 
+Optionally place original documents in [import/](import/) for reference.
+Manually transfer the wording you want into your local `content/` files.
+The generator never reads or converts originals. Only the empty `.gitkeep`
+placeholder in `import/` is tracked.
+
 Compare [general](examples/profiles/general.toml) and
 [software](examples/profiles/software.toml). They share a catalog project
 and put experience and projects in different orders. See

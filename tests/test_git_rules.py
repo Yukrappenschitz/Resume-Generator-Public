@@ -28,10 +28,14 @@ class GitRulesTests(ProjectTestCase):
 
     def test_only_examples_are_visible(self):
         private = [
-            "import/nested/original.pdf", "import/original.sync-conflict-123.md",
+            "import/original.md", "import/nested/original.pdf",
+            "import/nested/.gitkeep", "import/original.sync-conflict-123.md",
             "content/shared/contact.md", "profiles/custom.toml",
             "generated-resumes/2001-01-02/general/resume.md",
             "generated-cover-letters/2001-01-02/software/cover-letter-v2.md",
         ]
-        examples = ["examples/content/shared/contact.md", "examples/profiles/general.toml"]
-        self.assertEqual(self.git("check-ignore", "--", *private, *examples), private)
+        visible = [
+            "import/.gitkeep", "examples/content/shared/contact.md",
+            "examples/profiles/general.toml",
+        ]
+        self.assertEqual(self.git("check-ignore", "--", *private, *visible), private)

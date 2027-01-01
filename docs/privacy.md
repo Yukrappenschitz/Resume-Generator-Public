@@ -1,8 +1,9 @@
 # Privacy and synchronization
 
 Only fictional examples belong in this repository. Keep real inputs in
-`content/`, `profiles/` and `import/`. Git ignores these folders and both
-generated archives, including conflict copies. Inspect them locally before
+`content/`, `profiles/` and `import/`. Git ignores working files and both
+generated archives, including conflict copies. Leave the tracked
+`import/.gitkeep` placeholder empty. Inspect them locally before
 switching devices. Never force-add them. Ignore rules cannot protect tracked
 files, prevent synchronization or remove earlier commits. Review the staged
 diff and Git author identity before sharing a commit. Back up local work

@@ -23,7 +23,8 @@ Thumbs.db
 # Keep all working data, including conflict copies, local.
 /content/
 /profiles/
-/import/
+/import/*
+!/import/.gitkeep
 /generated-resumes/
 /generated-cover-letters/
 .resume-*.tmp
