@@ -33,7 +33,7 @@ flowchart TD
     G -->|yes| H1["Report errors without writing"]
     G -->|no| I{"Requested action"}
     I -->|validate| J["Report counts and exit"]
-    I -->|cover letter| N["Collect company and title, then archive one letter"]
+    I -->|cover letter| N["Collect optional company and title, then archive one letter"]
     I -->|profile or all| K["Capture one local date"]
     K --> L["Assemble and archive each profile in name order"]
     L --> M["Report each created or reused path"]
@@ -174,7 +174,7 @@ flowchart TD
 Only the opening paragraph permits `{{company}}` and `{{role}}`. A single
 substitution pass inserts the answers as text. If a company name already
 ends in a period, the sentence uses just one. The signature comes from
-the shared contact heading. No application details are used in paths.
+the shared contact heading. Personalized letter paths include the company when supplied.
 
 ## Word conversion
 
@@ -217,17 +217,14 @@ flowchart TD
     H -->|other failure| J["Report error and stop"]
 ```
 
-**Scope and numbering.** Each `generated-resumes/YYYY-MM-DD/<name>/`
-directory is independent. The first file is `resume.md`. Later names use
-`resume-v2.md` and higher, without leading zeroes. The next number follows
-the highest numeric version, so v10 precedes v11 even if v2 is missing.
-Unrelated filenames do not affect numbering. An exact byte match at any
-version reuses that path without touching it. Nothing is appended to the
-visible Markdown.
-
-`archive_cover_letter` uses the same writer under
-`generated-cover-letters/YYYY-MM-DD/<name>/` with `cover-letter.md`,
-`cover-letter-v2.md` and so on. The two archives have independent histories.
+**Scope and numbering.** Resumes use `generated-resumes/YYYY-MM-DD/<name>/`
+and letters use `generated-cover-letters/YYYY-MM-DD/<name>/`. The optional
+[filename settings](customization.md#filenames) determine the base name.
+Each distinct base in a directory starts without a suffix. Changed drafts
+use `-v2` and higher, counting both file types and skipping gaps. A new
+company normally starts at version one. Exact Markdown matches across the
+directory reuse their original path, including legacy `resume.md` and
+`cover-letter.md` versions. Changing filename settings never renames history.
 
 **Safe creation.** The writer checks each directory level before descending.
 It rejects linked directories, non-regular snapshot files and Syncthing

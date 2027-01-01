@@ -95,3 +95,28 @@ def load_profile(root: Path, name: str) -> dict[str, object]:
         raise InputError(f"{relative} contains invalid TOML{location}") from None
     except (ValueError, RecursionError):
         raise InputError(f"{relative} contains an unsupported TOML value or nesting") from None
+
+
+def filename_settings_present(root: Path) -> bool:
+    entries = directory_entries(root, Path("."))
+    if any(p.name.startswith("filenames.sync-conflict-") and p.suffix == ".toml" for p in entries):
+        raise InputError("resolve the Syncthing conflict for filenames.toml")
+    return root / "filenames.toml" in entries
+
+
+def filename_owner(root: Path) -> str | None:
+    """Older projects without filename settings keep their original naming scheme."""
+    if not filename_settings_present(root):
+        return None
+    text = read_input(root, Path("filenames.toml"))
+    try:
+        data = tomllib.loads(text)
+    except (ValueError, RecursionError):
+        raise InputError("filenames.toml contains invalid TOML") from None
+    if data.keys() != {"first_name", "last_name"} or any(
+        not isinstance(value, str) or not value.strip() or
+        re.search(r'[<>:"/\\|?*,\x00-\x1f\x7f]', value)
+        for value in data.values()
+    ):
+        raise InputError("filenames.toml needs valid first_name and last_name strings")
+    return f"{data['last_name'].strip()},{data['first_name'].strip()}".upper()

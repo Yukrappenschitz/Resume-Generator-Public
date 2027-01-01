@@ -13,11 +13,17 @@ uv run --locked python setup_examples.py
 uv run --locked resume-generator --validate
 ```
 
-Setup copies the fictional [examples](examples/) into local `content/` and
-`profiles/` folders. It stops if either destination exists. Edit only those
-local copies. Git ignores both working folders, originals under `import/`
-and both generated archives. Keep personal work backed up privately.
-Everything in `examples/` is public.
+Setup copies fictional [examples](examples/) to `content/`, `profiles/`
+and `filenames.toml`. It stops if any destination exists. Edit only those
+local copies. Git ignores them, original documents and generated archives.
+Back up your work privately. Everything in `examples/` is public.
+
+**Updating an existing checkout?** Keep your current inputs. Copy only
+the missing `opening-general.md` and `opening-role.md` files from
+[the sample letters](examples/content/cover-letters/) to `content/cover-letters/`.
+To enable personalized filenames, copy [the sample settings](examples/filenames.toml)
+to `filenames.toml` in the project root and edit that local copy.
+Run validation again before generating documents.
 
 Optionally place original documents in [import/](import/) for reference.
 Manually transfer the wording you want into your local `content/` files.
@@ -59,8 +65,9 @@ unavailable, `python3 src/main.py --validate` still works with Python 3.13+.
 
 Install [Pandoc](https://pandoc.org/installing.html) on your PATH for default
 generation. Check `pandoc --version` (tested with 3.15). Each generation
-action saves Markdown and a matching Word file, such as `resume-v2.md` and
-`resume-v2.docx`. The CLI reports each path separately. Keep editing the
+action saves Markdown and a matching Word file. The CLI prints both paths.
+See [filenames](docs/customization.md#filenames) to change the sample name.
+Keep editing the
 Markdown sources. See [Word formatting](docs/customization.md#word-formatting).
 
 To skip Pandoc, add `--markdown-only` to any generation command.
@@ -118,25 +125,19 @@ and the [CLI diagram](docs/architecture.md#command-flow).
 
 ### Write a cover letter
 
-Choose a profile and answer two prompts, **Company** and **Job title**.
-Use a single line of valid UTF-8 text for each answer.
-Both answers appear only in the first paragraph after the greeting.
-The body, closing and signature need no per-application edits.
+Run `uv run resume-generator --cover-letter software`. Press Enter at the
+company prompt for a general letter, or enter an employer and job title.
+These commands create a general, role-only and targeted letter respectively.
 
 ```sh
-uv run resume-generator --cover-letter software
-```
-
-You can also supply either or both answers on the command line.
-
-```sh
+uv run resume-generator --cover-letter general --company ""
+uv run resume-generator --cover-letter software --role "Developer"
 uv run resume-generator --cover-letter general --company "Example Studio" --role "Office Assistant"
 ```
 
-The CLI prints each saved path, for example
-`generated-cover-letters/2026-12-30/general/cover-letter.md`.
-Different letters for the same date and profile use `cover-letter-v2.md`
-and higher. Repeating identical text reuses the matching path.
+With the sample settings, the last command saves
+`EXAMPLE,ALEX COVER LETTER General Example Studio.md` and a matching DOCX.
+The first two omit the employer from the filename and the opening.
 See [Customizing cover letters](docs/customization.md#cover-letters).
 
 ### Generate and archive resumes
@@ -155,10 +156,10 @@ The CLI creates any missing archive directories. For example, running
 `--all` after changing only the software summary could print the following.
 
 ```text
-Reused generated-resumes/2026-12-30/general/resume.md
-Reused generated-resumes/2026-12-30/general/resume.docx
-Created generated-resumes/2026-12-30/software/resume-v2.md
-Created generated-resumes/2026-12-30/software/resume-v2.docx
+Reused generated-resumes/2026-12-30/general/EXAMPLE,ALEX RESUME General.md
+Reused generated-resumes/2026-12-30/general/EXAMPLE,ALEX RESUME General.docx
+Created generated-resumes/2026-12-30/software/EXAMPLE,ALEX RESUME Software-v2.md
+Created generated-resumes/2026-12-30/software/EXAMPLE,ALEX RESUME Software-v2.docx
 ```
 
 Use the path printed by the CLI. It may point to an earlier version if
@@ -166,11 +167,11 @@ you revert an edit. Each local date and profile has independent numbering.
 
 | Same-day input | Result | File in that profile's directory |
 | --- | --- | --- |
-| First draft A | Created | `resume.md` |
-| Edit to B | Created | `resume-v2.md` |
-| Repeat B | Reused | `resume-v2.md` |
-| Return to A | Reused | `resume.md` |
-| New draft C | Created | `resume-v3.md` |
+| First draft A | Created | `EXAMPLE,ALEX RESUME General.md` |
+| Edit to B | Created | `EXAMPLE,ALEX RESUME General-v2.md` |
+| Repeat B | Reused | `EXAMPLE,ALEX RESUME General-v2.md` |
+| Return to A | Reused | `EXAMPLE,ALEX RESUME General.md` |
+| New draft C | Created | `EXAMPLE,ALEX RESUME General-v3.md` |
 
 Edit the sources under `content/` and `profiles/`. Keep the dated copies
 unchanged. Git checks out archive Markdown with LF endings so same-day

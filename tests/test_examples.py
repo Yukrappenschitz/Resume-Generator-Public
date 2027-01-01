@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from setup_examples import install
+from src.config import filename_owner
 from src.generator import assemble_resume
 
 
@@ -15,6 +16,7 @@ class ExampleTests(unittest.TestCase):
             root = Path(directory)
             copytree(Path(__file__).resolve().parents[1] / "examples", root / "examples")
             install(root)
+            self.assertEqual(filename_owner(root), "EXAMPLE,ALEX")
             for name in ("general", "software"):
                 self.assertTrue(assemble_resume(root, name).startswith("# Alex Example"))
             contact = root / "content/shared/contact.md"
@@ -22,6 +24,16 @@ class ExampleTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 install(root)
             self.assertEqual(contact.read_text(encoding="utf-8"), "# Edited")
+
+    def test_existing_filename_settings_remain_private_and_unchanged(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            settings = root / "filenames.toml"
+            settings.write_bytes(b"existing settings")
+            with self.assertRaises(FileExistsError):
+                install(root)
+            self.assertEqual(settings.read_bytes(), b"existing settings")
+            self.assertFalse((root / "content").exists())
 
     def test_existing_profiles_prevent_partial_setup(self):
         with TemporaryDirectory() as directory:

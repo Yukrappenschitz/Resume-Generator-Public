@@ -28,6 +28,8 @@ class GitRulesTests(ProjectTestCase):
 
     def test_only_examples_are_visible(self):
         private = [
+            "filenames.toml", "filenames.sync-conflict-123.toml",
+            "generated-cover-letters/2001-01-02/arts/EXAMPLE,ALEX COVER LETTER Arts Studio.docx",
             "import/original.md", "import/nested/original.pdf",
             "import/nested/.gitkeep", "import/original.sync-conflict-123.md",
             "content/shared/contact.md", "profiles/custom.toml",
@@ -37,6 +39,7 @@ class GitRulesTests(ProjectTestCase):
             "generated-cover-letters/2001-01-02/software/cover-letter-v2.md",
         ]
         visible = [
+            "examples/filenames.toml",
             "import/.gitkeep", "examples/content/shared/contact.md",
             "examples/profiles/general.toml",
         ]

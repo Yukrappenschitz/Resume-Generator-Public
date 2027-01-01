@@ -53,6 +53,8 @@ experience = ["garden", "orchard"]
         self.write("content/shared/contact.md", "# Avery Example\n\nSample City\n")
         self.write("content/cover-letters/greeting.md", "Dear Hiring Manager,")
         self.write("content/cover-letters/opening.md", "Applying for {{role}} at {{company}}.")
+        self.write("content/cover-letters/opening-role.md", "Applying for {{role}}.")
+        self.write("content/cover-letters/opening-general.md", "I welcome a conversation.")
         self.write("content/cover-letters/bodies/studio.md", "One **example**.\n\nAnother paragraph.")
         self.write("content/cover-letters/closing.md", "Thank you.\n\nSincerely,")
 

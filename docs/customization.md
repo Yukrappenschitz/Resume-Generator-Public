@@ -36,6 +36,22 @@ with approved wording. Replace each selected `TODO` before using the resume.
 Draft markers are literal text and appear in the assembled document.
 Resume text is included literally.
 
+## Filenames
+
+Edit `first_name` and `last_name` in the local `filenames.toml`. Leave
+[the tracked example](../examples/filenames.toml) fictional. Both fields
+must be nonempty strings without commas or unsafe filename characters.
+The filename uses uppercase surname and given name, separated by a comma.
+Profile names become title case with spaces. For instance, `field-work`
+becomes `Field Work`. The contact heading still controls the signature.
+
+The filename preserves company spelling except for unsafe characters
+(replaced by hyphens), trailing periods and spaces (removed), and final
+version-like suffixes such as `-v2` (changed to ` v2`). The letter retains
+the company wording. Conflict markers and bases over 235 UTF-8 bytes
+are rejected. Without local filename settings the CLI uses `resume`
+and `cover-letter` as before.
+
 ## Cover letters
 
 Each profile can optionally select one reusable body with
@@ -47,24 +63,22 @@ below are relative to [content/cover-letters/](../examples/content/cover-letters
 | --- | --- | --- |
 | Contact | [Shared contact block](../examples/content/shared/contact.md) | Automatic |
 | Greeting | [greeting.md](../examples/content/cover-letters/greeting.md) | Automatic |
-| First paragraph | [opening.md](../examples/content/cover-letters/opening.md) | Company and job title |
+| Targeted opening | [opening.md](../examples/content/cover-letters/opening.md) | Company and job title |
+| Role only | [opening-role.md](../examples/content/cover-letters/opening-role.md) | Job title |
+| General | [opening-general.md](../examples/content/cover-letters/opening-general.md) | Neither |
 | Body | [general.md](../examples/content/cover-letters/bodies/general.md) or [software.md](../examples/content/cover-letters/bodies/software.md) | Automatic |
 | Closing | [closing.md](../examples/content/cover-letters/closing.md) | Automatic |
 | Signature | First line of the contact block, `# Full Name` | Automatic |
 
-Keep only the greeting in `greeting.md`. Write the opening as one ordinary
-paragraph. Validation rejects internal blank lines in either file. It
-does not interpret Markdown layout, so avoid headings, lists and other
-block formatting in these two files. Use exactly one `{{company}}` and one
-`{{role}}` in it. The generator rejects double-brace fields anywhere else
-in a letter. End the closing with your sign-off, leaving the name to the
-generator. Replace the fictional wording and contact details before use.
+Keep the greeting and each opening to a single paragraph. Use one
+`{{company}}` and one `{{role}}` in `opening.md`, one `{{role}}` in
+`opening-role.md` and no fields elsewhere. Validation checks all three
+openings. End the closing with your sign-off. The generator adds the name.
 
-Run `uv run resume-generator --validate` to check configured letters and resumes
-without entering job details. To generate a letter, run
-`uv run resume-generator --cover-letter software` and supply the company and
-title on separate lines. Each answer must be nonempty UTF-8 text on one
-line, without null characters or double braces. Use each option once.
+Press Enter at the company prompt or supply `--company ""` for a general
+letter. Pass only `--role` for a role-specific letter. A named employer
+requires a job title. Use single-line UTF-8 answers without null characters
+or double braces. Replace all sample text before sharing.
 
 ## Word formatting
 

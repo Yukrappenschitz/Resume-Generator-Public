@@ -68,7 +68,7 @@ class EntryPointTests(ProjectTestCase):
     def test_builds_exclude_private_project_data(self):
         marker = "fictional-private-document-marker"
         for path in (
-            "profiles/arts.toml", "content/shared/contact.md", "import/example.pdf",
+            "filenames.toml", "profiles/arts.toml", "content/shared/contact.md", "import/example.pdf",
             "generated-resumes/2001-01-02/arts/resume.md",
             "generated-resumes/2001-01-02/arts/resume.docx",
             "generated-cover-letters/2001-01-02/arts/cover-letter.docx",

@@ -10,6 +10,8 @@ LETTERS = Path("content/cover-letters")
 CONTACT = Path("content/shared/contact.md")
 GREETING = LETTERS / "greeting.md"
 OPENING = LETTERS / "opening.md"
+ROLE_OPENING = LETTERS / "opening-role.md"
+GENERAL_OPENING = LETTERS / "opening-general.md"
 CLOSING = LETTERS / "closing.md"
 FIELD = re.compile(r"(?<!\{)\{\{(role|company)\}\}(?!\})")
 
@@ -19,7 +21,7 @@ def body_path(body: str) -> Path:
 
 
 def letter_paths(body: str) -> set[Path]:
-    return {CONTACT, GREETING, OPENING, body_path(body), CLOSING}
+    return {CONTACT, GREETING, OPENING, ROLE_OPENING, GENERAL_OPENING, body_path(body), CLOSING}
 
 
 def _signature(contact: str) -> str:
@@ -35,11 +37,13 @@ def validate_letter(body: str, content: dict[Path, str]) -> None:
     opening = content[OPENING].strip("\n")
     if sorted(FIELD.findall(opening)) != ["company", "role"]:
         raise InputError(f"{OPENING} must contain " + "{{company}} and {{role}} exactly once each")
+    if FIELD.findall(content[ROLE_OPENING]) != ["role"]:
+        raise InputError(f"{ROLE_OPENING} must contain " + "{{role}} exactly once")
     for path in sorted(letter_paths(body)):
-        text = FIELD.sub("", opening) if path == OPENING else content[path]
+        text = FIELD.sub("", content[path]) if path in (OPENING, ROLE_OPENING) else content[path]
         if "{{" in text or "}}" in text:
             raise InputError(f"{path} contains an unsupported or misplaced field")
-    for path in (GREETING, OPENING):
+    for path in (GREETING, OPENING, ROLE_OPENING, GENERAL_OPENING):
         if any(not line.strip() for line in content[path].strip("\n").splitlines()):
             raise InputError(f"{path} must contain one paragraph")
 
@@ -50,17 +54,21 @@ def _answer(value: str, label: str) -> str:
         value.encode("utf-8")
     except UnicodeEncodeError:
         raise InputError(f"{label} must be valid UTF-8 text") from None
-    if not value.strip() or value.splitlines() != [value] or any(
+    if value.splitlines() not in ([], [value]) or any(
         marker in value for marker in ("\x00", "{{", "}}")
     ):
-        raise InputError(f"{label} must be a single nonempty line without template fields")
+        raise InputError(f"{label} must be a single line without template fields")
     return value.strip()
 
 
-def assemble_cover_letter(body: str, content: dict[Path, str], *, company: str, role: str) -> str:
+def assemble_cover_letter(body: str, content: dict[Path, str], *, company: str = "", role: str = "") -> str:
     """Fill the opening once and leave all later paragraphs unchanged."""
     validate_letter(body, content)
     answers = {"company": _answer(company, "company"), "role": _answer(role, "role")}
+
+    if answers["company"] and not answers["role"]:
+        raise InputError("role must be nonempty when a company is supplied")
+    template = OPENING if answers["company"] else ROLE_OPENING if answers["role"] else GENERAL_OPENING
 
     def insert(match: re.Match[str]) -> str:
         value = answers[match[1]]
@@ -69,7 +77,7 @@ def assemble_cover_letter(body: str, content: dict[Path, str], *, company: str, 
             return value[:-1]
         return value
 
-    opening = FIELD.sub(insert, content[OPENING])
+    opening = FIELD.sub(insert, content[template])
     closing = content[CLOSING].strip("\n") + "  \n" + _signature(content[CONTACT])
     parts = (content[CONTACT], content[GREETING], opening, content[body_path(body)], closing)
     return "\n\n".join(part.strip("\n") for part in parts) + "\n"

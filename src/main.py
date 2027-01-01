@@ -12,8 +12,8 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(ROOT))
 
-from src.archive import archive_cover_letter, archive_resume, archive_word
-from src.config import InputError, discover_profiles
+from src.archive import archive_cover_letter, archive_resume, archive_word, filename_base
+from src.config import InputError, discover_profiles, filename_owner, filename_settings_present
 from src.word import render_word
 from src.cover_letter import assemble_cover_letter, letter_paths, validate_letter
 from src.generator import assemble_markdown
@@ -33,13 +33,15 @@ class _Once(argparse.Action):
 
 def _save(
     root: Path, profile: Profile, markdown: str, day: date, required: set[Path],
-    word: bytes | None, *, letter: bool,
+    word: bytes | None, base: str, *, letter: bool,
 ) -> None:
     save = archive_cover_letter if letter else archive_resume
+    filename_settings_present(root)
     recheck_sources(root, profile.name, required)
-    path, created = save(root, profile.name, markdown, day=day)
+    path, created = save(root, profile.name, markdown, day=day, base=base)
     print("Created" if created else "Reused", path.as_posix())
     if word is not None:
+        filename_settings_present(root)
         recheck_sources(root, profile.name, required)
         path, created = archive_word(root, path, word)
         print("Created" if created else "Reused", path.as_posix())
@@ -47,6 +49,7 @@ def _save(
 
 def _generate(
     root: Path, profiles: list[Profile], content: dict[Path, str], markdown_only: bool,
+    owner: str | None,
 ) -> None:
     day = date.today()
     # Finish every conversion before publishing the first file in a batch.
@@ -56,9 +59,9 @@ def _generate(
         word = None if markdown_only else render_word(
             root, markdown, letter=False,
         )
-        prepared.append((profile, markdown, word))
-    for profile, markdown, word in prepared:
-        _save(root, profile, markdown, day, resume_paths([profile]), word, letter=False)
+        prepared.append((profile, markdown, word, filename_base(owner, profile.name)))
+    for profile, markdown, word, base in prepared:
+        _save(root, profile, markdown, day, resume_paths([profile]), word, base, letter=False)
 
 
 def _prompt(label: str) -> str:
@@ -74,20 +77,24 @@ def _prompt(label: str) -> str:
 
 def _generate_letter(
     root: Path, profile: Profile, content: dict[Path, str], company: str | None, role: str | None,
-    markdown_only: bool,
+    markdown_only: bool, owner: str | None,
 ) -> None:
     if profile.cover_letter is None:
         raise InputError(f"profiles/{profile.name}.toml needs a cover_letter selector")
+    if company is None:
+        company = "" if role is not None else _prompt("Company (Enter for a general letter)")
+    if role is None:
+        role = _prompt("Job title") if company.strip() else ""
     markdown = assemble_cover_letter(
         profile.cover_letter, content,
-        company=company if company is not None else _prompt("Company"),
-        role=role if role is not None else _prompt("Job title"),
+        company=company, role=role,
     )
     day = date.today()
     word = None if markdown_only else render_word(
         root, markdown, letter=True,
     )
-    _save(root, profile, markdown, day, letter_paths(profile.cover_letter), word, letter=True)
+    base = filename_base(owner, profile.name, company=company)
+    _save(root, profile, markdown, day, letter_paths(profile.cover_letter), word, base, letter=True)
 
 
 def _inputs(
@@ -136,7 +143,9 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
         "--cover-letter", action=_Once, metavar="NAME",
         help="save one cover letter for profile NAME, prompting for missing details",
     )
-    parser.add_argument("--company", action=_Once, help="employer for the opening paragraph")
+    parser.add_argument(
+        "--company", action=_Once, help="employer for the opening and filename, empty for no employer",
+    )
     parser.add_argument("--role", action=_Once, help="job title for the opening paragraph")
     parser.add_argument(
         "--markdown-only", action=_Once, nargs=0, default=False,
@@ -159,10 +168,19 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
         for name in names:
             print(name)
     else:
+        try:
+            owner = filename_owner(root)
+        except InputError as error:
+            errors.append(str(error))
+            owner = None
         profiles = []
         for name in names:
             try:
-                profiles.append(read_profile(root, name))
+                profile = read_profile(root, name)
+                filename_base(owner, name)
+                if profile.cover_letter:
+                    filename_base(owner, name, company="")
+                profiles.append(profile)
             except InputError as error:
                 errors.append(str(error))
 
@@ -182,9 +200,9 @@ def main(argv: list[str] | None = None, *, root: Path = ROOT) -> int:
             try:
                 if letter:
                     _generate_letter(root, profiles[0], content, args.company, args.role,
-                                     args.markdown_only)
+                                     args.markdown_only, owner)
                 else:
-                    _generate(root, profiles, content, args.markdown_only)
+                    _generate(root, profiles, content, args.markdown_only, owner)
             except InputError as error:
                 errors.append(str(error))
 

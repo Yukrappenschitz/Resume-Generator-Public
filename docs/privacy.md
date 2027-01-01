@@ -35,7 +35,11 @@ returned string out of test fixtures, diagnostics and exception messages.
 Use `--cover-letter NAME` with the interactive prompts to keep the
 company and job title out of shell command history. The optional flags
 may appear in history and process listings. These details appear in the
-archived letter. The generator never uses them in filenames.
+archived letter. If you enable personalized filenames, the applicant
+name and any supplied company appear in paths and terminal output.
+The job title stays out of filenames. Keep your settings in the ignored
+root `filenames.toml`. Never personalize `examples/filenames.toml`.
+Review filenames before sharing documents, logs or screenshots.
 
 ## DOCX privacy
 
