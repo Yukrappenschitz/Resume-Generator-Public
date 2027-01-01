@@ -6,15 +6,16 @@ use temporary fictional projects for tests. Push only when explicitly asked.
 
 ## Commit attribution
 
-Use the checkout's configured Git identity. Never change global Git settings.
-Keep the existing numbered commit subjects. For each commit you create,
-add a blank line after the message and an `Assisted-by` trailer identifying
-your tool. For OpenAI Codex, use the following trailer.
+Keep the checkout's configured author identity and numbered subject.
+Never change global Git settings or rewrite earlier commits. Leave
+manual commits unmarked. For each commit you create, add a blank line
+after the message and a `Co-authored-by` trailer for the tool that
+actually assisted. For OpenAI Codex, use this exact trailer.
 
 ```text
-Assisted-by: OpenAI Codex
+Co-authored-by: OpenAI Codex <199175422+chatgpt-codex-connector[bot]@users.noreply.github.com>
 ```
 
-Leave manual commits unmarked. Do not rewrite earlier commits or add
-co-author credit for a tool. Verify the trailer with
-`git log -1 --format=%B` after committing.
+Other agents should use their own verified co-author identity. Never
+guess an address or credit a tool that did not participate. Verify the
+trailer with `git log -1 --format=%B` after committing.
