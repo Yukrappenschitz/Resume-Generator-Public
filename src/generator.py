@@ -23,5 +23,12 @@ def assemble_markdown(profile: Profile, content: dict[Path, str]) -> str:
     """Join one profile's fragments from an already validated set of inputs."""
     # The reader normalizes CRLF and CR to LF. Strip only newlines so that
     # indentation and the two trailing spaces of a Markdown hard break survive.
-    fragments = (content[path].strip("\n") for path in profile.content_paths())
+    fragments = []
+    if name_path := profile.name_path():
+        heading = "# " + content[name_path].strip()
+        if title_path := profile.title_path():
+            heading += " - " + content[title_path].strip()
+        fragments.append(heading)
+    fragments.append(content[profile.contact_path()].strip("\n"))
+    fragments.extend(content[path].strip("\n") for path in profile.section_paths())
     return "\n\n".join(fragments) + "\n"

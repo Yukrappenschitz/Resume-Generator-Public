@@ -76,14 +76,17 @@ flowchart LR
     G --> C["shared/contact.md"]
     G --> F["shared/future-goal.md"]
     G --> P["projects/catalog.md"]
-    S["software.toml"] --> C
+    S["software.toml"] --> T["titles/software.md"]
+    S --> R["contacts/portfolio.md"]
+    G --> N["names/primary.md"]
+    S --> N
     S --> F
     S --> P
     S --> SS["summaries/software.md"]
     S --> A["projects/timer.md"]
 ```
 
-`Profile.content_paths()` puts contact first, walks `sections` and adds
+`Profile.content_paths()` lists the header inputs first. `section_paths()` walks `sections` and adds
 each group heading before the listed entries. See the
 [file mapping](customization.md#content-files). Only validation deduplicates
 and sorts paths for reading. Assembly uses each profile's ordered tuple.
@@ -144,8 +147,8 @@ flowchart TD
    but stays out of the output. Two entries with identical text both appear.
 4. **Join fragments.** Python's text reader converts CRLF and CR to LF.
    `strip("\n")` removes only boundary newlines. The join inserts `\n\n`
-   between fragments and adds one final `\n`. No headings, dates, version
-   numbers or other wording are synthesized.
+   between fragments and adds one final `\n`. A selected name and optional title form one heading.
+   Dates and version numbers stay out of the text.
 
 The same profile and file contents produce the same string. The function
 has no clock, archive or console dependency. Reading each file once avoids
@@ -162,19 +165,19 @@ Resume commands never require letter Markdown.
 
 ```mermaid
 flowchart TD
-    A["Shared contact"] --> B["Contact and greeting"]
+    A["Display name and shared contact"] --> B["Contact and greeting"]
     B --> C["First paragraph"]
     D["Company and job title"] --> C
     C --> E["Reusable body selected in TOML"]
     E --> F["Shared closing and signature"]
-    A -->|name from heading| F
+    A -->|name| F
     F --> G["Dated cover letter snapshot"]
 ```
 
 Only the opening paragraph permits `{{company}}` and `{{role}}`. A single
 substitution pass inserts the answers as text. If a company name already
 ends in a period, the sentence uses just one. The signature comes from
-the shared contact heading. Personalized letter paths include the company when supplied.
+the display name or legacy contact heading. Personalized letter paths include the company when supplied.
 
 ## Word conversion
 

@@ -37,7 +37,10 @@ Compare [general](examples/profiles/general.toml) and
 [software](examples/profiles/software.toml). They share a catalog project
 and put experience and projects in different orders. See
 [Customization](docs/customization.md) and [Privacy](docs/privacy.md).
-Replace every sample before sharing a document, including the contact block.
+Both profiles share a display name. Software also selects a title and
+portfolio links. See [name, title and contact settings](docs/customization.md#document-headers)
+for examples and instructions for existing users. Replace all fictional text
+before sharing a document.
 
 ## Set up with uv
 

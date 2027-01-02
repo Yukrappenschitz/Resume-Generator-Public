@@ -1,4 +1,5 @@
 name = "general"
+display_name = "primary"
 summary = "general"
 skills = "general"
 sections = ["summary", "future-goal", "experience", "projects", "skills", "education", "languages"]

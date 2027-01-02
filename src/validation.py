@@ -21,6 +21,20 @@ class Profile:
     projects: tuple[str, ...]
     experience: tuple[str, ...]
     cover_letter: str | None = None
+    display_name: str | None = None
+    resume_title: str | None = None
+    resume_contact: str | None = None
+
+    def name_path(self) -> Path | None:
+        return Path("content/names") / f"{self.display_name}.md" if self.display_name else None
+
+    def title_path(self) -> Path | None:
+        return Path("content/titles") / f"{self.resume_title}.md" if self.resume_title else None
+
+    def contact_path(self) -> Path:
+        if self.resume_contact:
+            return Path("content/contacts") / f"{self.resume_contact}.md"
+        return Path("content/shared/contact.md")
 
     def selector_paths(self) -> dict[str, Path]:
         return {
@@ -30,9 +44,13 @@ class Profile:
 
     def content_paths(self) -> tuple[Path, ...]:
         """Resolve the selection in display order, without reading or joining text."""
+        header = (self.name_path(), self.title_path(), self.contact_path())
+        return tuple(path for path in header if path) + self.section_paths()
+
+    def section_paths(self) -> tuple[Path, ...]:
         shared = Path("content/shared")
         selectors = self.selector_paths()
-        paths = [shared / "contact.md"]
+        paths = []
         for section in self.sections:
             if section in selectors:
                 paths.append(selectors[section])
@@ -67,8 +85,11 @@ def validate_profile(name: str, data: dict[str, object]) -> Profile:
     for field in FIELDS:
         if field not in data:
             raise InputError(f"missing required field '{field}'")
-    if data.keys() - set(FIELDS) - {"cover_letter"}:
-        raise InputError(f"unexpected fields, use only {', '.join(FIELDS)} and optional cover_letter")
+    optional = ("cover_letter", "display_name", "resume_title", "resume_contact")
+    if data.keys() - set(FIELDS) - set(optional):
+        raise InputError(f"unexpected fields, allowed keys are {', '.join(FIELDS + optional)}")
+    if "resume_title" in data and "display_name" not in data:
+        raise InputError("resume_title requires display_name")
     if identifier(data["name"], "name") != name:
         raise InputError(f"name must match the filename stem '{name}'")
     profile = Profile(
@@ -78,9 +99,7 @@ def validate_profile(name: str, data: dict[str, object]) -> Profile:
         sections=_identifiers(data["sections"], "sections"),
         projects=_identifiers(data["projects"], "projects"),
         experience=_identifiers(data["experience"], "experience"),
-        cover_letter=(
-            identifier(data["cover_letter"], "cover_letter") if "cover_letter" in data else None
-        ),
+        **{key: identifier(data[key], key) for key in optional if key in data},
     )
     if not profile.sections:
         raise InputError("sections must contain at least one section")
@@ -155,6 +174,12 @@ def collect_markdown(root: Path, required: set[Path]) -> tuple[dict[Path, str], 
         elif not text.strip():
             errors.append(f"{path} is blank, add Markdown content")
         else:
+            if path.parent in (Path("content/names"), Path("content/titles")):
+                value = text.strip()
+                if (len(value.splitlines()) != 1 or value.startswith("#")
+                        or "{{" in value or "}}" in value):
+                    errors.append(f"{path} needs one line without a heading or template fields")
+                    continue
             content[path] = text
     return content, errors
 

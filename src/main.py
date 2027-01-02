@@ -87,14 +87,15 @@ def _generate_letter(
         role = _prompt("Job title") if company.strip() else ""
     markdown = assemble_cover_letter(
         profile.cover_letter, content,
-        company=company, role=role,
+        company=company, role=role, name_path=profile.name_path(),
     )
     day = date.today()
     word = None if markdown_only else render_word(
         root, markdown, letter=True,
     )
     base = filename_base(owner, profile.name, company=company)
-    _save(root, profile, markdown, day, letter_paths(profile.cover_letter), word, base, letter=True)
+    required = letter_paths(profile.cover_letter, profile.name_path())
+    _save(root, profile, markdown, day, required, word, base, letter=True)
 
 
 def _inputs(
@@ -102,15 +103,15 @@ def _inputs(
 ) -> tuple[dict[Path, str], list[str]]:
     """Read the union of required files, including shared contact details once."""
     required = resume_paths(profiles) if resumes else set()
-    bodies = {p.cover_letter for p in profiles if p.cover_letter} if letters else set()
-    for body in bodies:
-        required.update(letter_paths(body))
+    selections = [(p.cover_letter, p.name_path()) for p in profiles if letters and p.cover_letter]
+    for body, name_path in selections:
+        required.update(letter_paths(body, name_path))
     content, errors = collect_markdown(root, required)
-    for body in sorted(bodies):
-        if not letter_paths(body) <= content.keys():
+    for body, name_path in selections:
+        if not letter_paths(body, name_path) <= content.keys():
             continue  # Missing files already have a diagnostic.
         try:
-            validate_letter(body, content)
+            validate_letter(body, content, name_path)
         except InputError as error:
             if str(error) not in errors:
                 errors.append(str(error))

@@ -47,6 +47,44 @@ class CliTests(ProjectTestCase):
         self.assertNotIn(str(self.root), result.stderr)
         return result
 
+    def test_separate_name_title_and_contacts(self):
+        self.add_content()
+        self.add_letter()
+        self.write("content/names/reader.md", "Avery Example\n")
+        self.write("content/titles/books.md", "Catalog Editor\n")
+        self.write("content/shared/contact.md", "Sample City")
+        self.write("content/contacts/desk.md", "Library desk")
+        profile = self.root / "profiles/arts.toml"
+        base = profile.read_text() + 'display_name = "reader"\nresume_contact = "desk"\n'
+        profile.write_text(base + 'resume_title = "books"\n')
+        self.cli("--validate")
+        self.cli("--profile", "arts", writes=True)
+        self.cli("--cover-letter", "arts", "--company", "", writes=True)
+        resume = next(self.root.glob("generated-resumes/**/*.md")).read_text()
+        self.assertTrue(resume.startswith("# Avery Example - Catalog Editor\n\nLibrary desk\n\n"))
+        self.assertNotIn("Sample City", resume)
+        letter = next(self.root.glob("generated-cover-letters/**/*.md")).read_text()
+        self.assertTrue(letter.startswith("# Avery Example\n\nSample City\n\n"))
+        self.assertTrue(letter.endswith("Sincerely,  \nAvery Example\n"))
+        self.assertNotIn("Catalog Editor", letter)
+        self.assertNotIn("Library desk", letter)
+        profile.write_text(base)
+        self.assertEqual(assemble_resume(self.root, "arts"), resume.replace(" - Catalog Editor", ""))
+
+    def test_incomplete_header_blocks_the_batch(self):
+        self.add_content()
+        profile = self.add_profile()
+        self.add_profile("arts")
+        with profile.open("a") as out:
+            out.write('display_name = "reader"\nresume_title = "books"\n')
+        name = self.write("content/names/reader.md", "# Avery Example")
+        self.write("content/titles/books.md", "Editor\nCopywriter")
+        result = self.cli("--all", status=1)
+        self.assertIn("reader.md", result.stderr)
+        self.assertIn("books.md", result.stderr)
+        name.unlink()
+        self.assertIn("reader.md", self.cli("--validate", status=1).stderr)
+
     def test_help_without_profiles(self):
         help_text = self.cli("--help").stdout
         self.assertIn("--list-profiles", help_text)

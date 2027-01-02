@@ -20,8 +20,11 @@ def body_path(body: str) -> Path:
     return LETTERS / "bodies" / f"{identifier(body, 'cover_letter')}.md"
 
 
-def letter_paths(body: str) -> set[Path]:
-    return {CONTACT, GREETING, OPENING, ROLE_OPENING, GENERAL_OPENING, body_path(body), CLOSING}
+def letter_paths(body: str, name_path: Path | None = None) -> set[Path]:
+    paths = {CONTACT, GREETING, OPENING, ROLE_OPENING, GENERAL_OPENING, body_path(body), CLOSING}
+    if name_path:
+        paths.add(name_path)
+    return paths
 
 
 def _signature(contact: str) -> str:
@@ -32,14 +35,15 @@ def _signature(contact: str) -> str:
     return heading[2:].strip()
 
 
-def validate_letter(body: str, content: dict[Path, str]) -> None:
-    _signature(content[CONTACT])
+def validate_letter(body: str, content: dict[Path, str], name_path: Path | None = None) -> None:
+    if name_path is None:
+        _signature(content[CONTACT])
     opening = content[OPENING].strip("\n")
     if sorted(FIELD.findall(opening)) != ["company", "role"]:
         raise InputError(f"{OPENING} must contain " + "{{company}} and {{role}} exactly once each")
     if FIELD.findall(content[ROLE_OPENING]) != ["role"]:
         raise InputError(f"{ROLE_OPENING} must contain " + "{{role}} exactly once")
-    for path in sorted(letter_paths(body)):
+    for path in sorted(letter_paths(body, name_path)):
         text = FIELD.sub("", content[path]) if path in (OPENING, ROLE_OPENING) else content[path]
         if "{{" in text or "}}" in text:
             raise InputError(f"{path} contains an unsupported or misplaced field")
@@ -61,9 +65,12 @@ def _answer(value: str, label: str) -> str:
     return value.strip()
 
 
-def assemble_cover_letter(body: str, content: dict[Path, str], *, company: str = "", role: str = "") -> str:
+def assemble_cover_letter(
+    body: str, content: dict[Path, str], *, company: str = "", role: str = "",
+    name_path: Path | None = None,
+) -> str:
     """Fill the opening once and leave all later paragraphs unchanged."""
-    validate_letter(body, content)
+    validate_letter(body, content, name_path)
     answers = {"company": _answer(company, "company"), "role": _answer(role, "role")}
 
     if answers["company"] and not answers["role"]:
@@ -78,6 +85,12 @@ def assemble_cover_letter(body: str, content: dict[Path, str], *, company: str =
         return value
 
     opening = FIELD.sub(insert, content[template])
-    closing = content[CLOSING].strip("\n") + "  \n" + _signature(content[CONTACT])
-    parts = (content[CONTACT], content[GREETING], opening, content[body_path(body)], closing)
+    contact = content[CONTACT].strip("\n")
+    if name_path:
+        signature = content[name_path].strip()
+        contact = f"# {signature}\n\n{contact}"
+    else:
+        signature = _signature(contact)
+    closing = content[CLOSING].strip("\n") + "  \n" + signature
+    parts = (contact, content[GREETING], opening, content[body_path(body)], closing)
     return "\n\n".join(part.strip("\n") for part in parts) + "\n"

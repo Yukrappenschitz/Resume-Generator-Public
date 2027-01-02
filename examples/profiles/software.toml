@@ -1,4 +1,7 @@
 name = "software"
+display_name = "primary"
+resume_title = "software"
+resume_contact = "portfolio"
 summary = "software"
 skills = "software"
 sections = ["summary", "future-goal", "projects", "experience", "skills", "education", "languages"]

@@ -27,8 +27,12 @@ class ExampleTests(unittest.TestCase):
             copytree(Path(__file__).resolve().parents[1] / "examples", root / "examples")
             install(root)
             self.assertEqual(filename_owner(root), "EXAMPLE,ALEX")
-            for name in ("general", "software"):
-                self.assertTrue(assemble_resume(root, name).startswith("# Alex Example"))
+            general = assemble_resume(root, "general")
+            software = assemble_resume(root, "software")
+            self.assertTrue(general.startswith("# Alex Example\n\nalex@example.com\n"))
+            self.assertTrue(software.startswith("# Alex Example - Library Developer\n\n"))
+            self.assertIn("[Portfolio]", software)
+            self.assertNotIn("[Portfolio]", general)
             contact = root / "content/shared/contact.md"
             contact.write_text("# Edited", encoding="utf-8")
             with self.assertRaises(FileExistsError):

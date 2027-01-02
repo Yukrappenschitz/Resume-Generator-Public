@@ -48,7 +48,9 @@ are relative to `content/`. Leave the tracked `examples/` unchanged.
 
 | Source material | Local destination |
 | --- | --- |
-| Name and contact links | `shared/contact.md` with just the name in the first heading |
+| Display name | `names/primary.md` with one line of plain text |
+| Optional resume title | `titles/software.md` or another selected title |
+| Contact links | `shared/contact.md` and any resume override such as `contacts/portfolio.md` |
 | Summary and skills | `summaries/<id>.md` and `skills/<id>.md` |
 | Project or job | One file per entry in `projects/` or `experience/` |
 | Goal, education and languages | `shared/future-goal.md`, `shared/education.md`, `shared/languages.md` |
@@ -74,7 +76,7 @@ I added a CSV export so the team could keep using its inventory spreadsheet.
 ```
 
 Keep company and role placeholders in the opening only. The signature comes
-from the contact heading. Edit the root `filenames.toml` separately to set
+from the display name. For older profiles see [document headers](customization.md#document-headers). Edit the root `filenames.toml` separately to set
 the name used in filenames. Remove unapproved examples from every selected
 section. If wording is missing, ask for it or omit the section.
 
@@ -88,6 +90,7 @@ With the fictional inputs installed, save this as `profiles/library.toml`.
 
 ```toml
 name = "library"
+display_name = "primary"
 summary = "general"
 skills = "general"
 sections = ["summary", "experience", "projects", "skills", "education"]

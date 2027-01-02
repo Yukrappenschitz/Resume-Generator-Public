@@ -35,6 +35,13 @@ class ValidationTests(ProjectTestCase):
                 with self.subTest(field=field, item=item), self.assertRaisesRegex(InputError, field):
                     self.profile(**{field: value})
 
+    def test_header_selectors(self):
+        with self.assertRaisesRegex(InputError, "requires display_name"):
+            self.profile(resume_title="books")
+        for key in ("display_name", "resume_title", "resume_contact"):
+            with self.subTest(key=key), self.assertRaisesRegex(InputError, key):
+                self.profile(**{"display_name": "reader", key: "../outside"})
+
     def test_array_types_and_duplicates(self):
         for field in ("sections", "projects", "experience"):
             for value in ("word", 1, [False], [["nested"]], {}):

@@ -13,7 +13,9 @@ values from the active TOML file.
 
 | Section | Markdown source |
 | --- | --- |
-| Automatic first block | `shared/contact.md` |
+| Display name | `names/<display_name>.md` |
+| Optional resume title | `titles/<resume_title>.md` |
+| Contact details | `shared/contact.md` or `contacts/<resume_contact>.md` for a resume |
 | `summary` | `summaries/<summary>.md` |
 | `future-goal` | `shared/future-goal.md` |
 | `experience` | `shared/experience-heading.md` then `experience/<id>.md` in list order |
@@ -26,7 +28,7 @@ Save Markdown as UTF-8 without null characters. A single initial byte
 order mark (BOM) is removed in memory from each file. A BOM followed by
 whitespace alone counts as blank.
 
-Use one `#` heading for the name, `##` for sections and `###` for each
+Use `##` for sections and `###` for each
 project or employment entry. Keep headings in the files. Use short
 paragraphs, bullets, **bold**, *italics* and ordinary Markdown links.
 Avoid HTML, embedded styles and renderer-specific extensions.
@@ -36,6 +38,35 @@ with approved wording. Replace each selected `TODO` before using the resume.
 Draft markers are literal text and appear in the assembled document.
 Resume text is included literally.
 
+## Document headers
+
+Edit the local files under `content/` and `profiles/`. In a fresh setup,
+General uses only `display_name`. Software includes these three settings.
+
+```toml
+display_name = "primary"
+resume_title = "software"
+resume_contact = "portfolio"
+```
+
+- [primary.md](../examples/content/names/primary.md) supplies the name in both
+  documents and the letter signature. Keep the name and title in separate
+  single-line files without heading marks or template fields.
+- [software.md](../examples/content/titles/software.md) adds a title after
+  the name on the resume. Omit `resume_title` to remove it and the separator.
+  A title requires `display_name`.
+- [portfolio.md](../examples/content/contacts/portfolio.md) replaces the
+  shared contact details on this resume only. Letters always use
+  [shared/contact.md](../examples/content/shared/contact.md).
+
+**Existing profiles** can keep their combined `# Full Name` contact heading
+without these settings. To migrate, put the name alone in
+`content/names/primary.md`, remove the name heading from contact files and
+add `display_name = "primary"` to every profile sharing those files.
+Add optional title and contact files before selecting them. Run
+`uv run --locked resume-generator --validate` and check that the heading
+appears once. Do not rerun setup over existing inputs.
+
 ## Filenames
 
 Edit `first_name` and `last_name` in the local `filenames.toml`. Leave
@@ -43,7 +74,7 @@ Edit `first_name` and `last_name` in the local `filenames.toml`. Leave
 must be nonempty strings without commas or unsafe filename characters.
 The filename uses uppercase surname and given name, separated by a comma.
 Profile names become title case with spaces. For instance, `field-work`
-becomes `Field Work`. The contact heading still controls the signature.
+becomes `Field Work`. Filename settings never change signatures.
 
 The filename preserves company spelling except for unsafe characters
 (replaced by hyphens), trailing periods and spaces (removed), and final
@@ -68,7 +99,7 @@ below are relative to [content/cover-letters/](../examples/content/cover-letters
 | General | [opening-general.md](../examples/content/cover-letters/opening-general.md) | Neither |
 | Body | [general.md](../examples/content/cover-letters/bodies/general.md) or [software.md](../examples/content/cover-letters/bodies/software.md) | Automatic |
 | Closing | [closing.md](../examples/content/cover-letters/closing.md) | Automatic |
-| Signature | First line of the contact block, `# Full Name` | Automatic |
+| Signature | Display name or legacy contact heading | Automatic |
 
 Keep the greeting and each opening to a single paragraph. Use one
 `{{company}}` and one `{{role}}` in `opening.md`, one `{{role}}` in
@@ -104,7 +135,7 @@ and external resources. Conversion warnings fail the run. Use
 
 ## Spacing between files
 
-Keep all headings and wording in the source files. The assembler puts
+Keep section headings and wording in the source files. The assembler puts
 one empty line between fragments and one newline at the very end. For
 example, a heading file and the first selected project combine like this.
 
@@ -128,8 +159,8 @@ CRLF and CR line endings become LF in memory. The source files stay intact.
 
 ## Profile rules
 
-Use six required fields and the optional `cover_letter` selector described
-above. Start with [general](../examples/profiles/general.toml)
+Use six required fields. Optional selectors are `cover_letter`, `display_name`,
+`resume_title` and `resume_contact`. Start with [general](../examples/profiles/general.toml)
 or [software](../examples/profiles/software.toml) for a complete example.
 
 - `name` is a string matching the filename without `.toml`.
@@ -154,8 +185,8 @@ When syncing to Windows, avoid reserved device names such as `con`, `aux`,
 
 Work in the ignored local folders. Keep originals in `import/` out of commits.
 
-- [ ] Replace the entire fictional contact block. Confirm the first line
-      contains only the name heading used for letter signatures.
+- [ ] Replace the fictional name, title and all selected contact details.
+      Check the name used for letter signatures.
 - [ ] Check qualifications, dates and wording against the approved sources.
       Keep each project and employment description in one shared file.
 - [ ] Review each profile's summary, skills, selection and display order.
